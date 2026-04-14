@@ -1,0 +1,42 @@
+# E2E: Guest user attempting checkout is shown sign-in gates at each step
+#
+# Verifies that unauthenticated users cannot proceed to checkout
+# and are offered clear sign-in / create-account CTAs at every gate.
+# Run: maestro test .maestro/guest-cart-gate.yaml
+
+appId: com.anonymous.my-app
+---
+# ── Launch fresh (no stored session) ─────────────────────────────────────────
+- launchApp:
+    clearState: true
+
+# ── Home screen is visible without being asked to sign in ─────────────────────
+- assertVisible: "TechShop"
+
+# ── Cart tab → guest gate ─────────────────────────────────────────────────────
+- tapOn:
+    id: "cart-tab"
+- assertVisible: "Cart"
+- assertVisible: "Sign in to view your cart"
+- assertVisible: "Sign In"
+- assertVisible: "Create Account"
+- assertNotVisible: "Checkout"
+
+# ── "Create Account" button navigates to sign-up screen ──────────────────────
+- tapOn: "Create Account"
+- assertVisible: "Create an account"
+- pressKey: Back
+
+# ── "Sign In" button navigates to sign-in screen ─────────────────────────────
+- tapOn:
+    id: "cart-tab"
+- tapOn: "Sign In"
+- assertVisible: "Welcome back"
+- pressKey: Back
+
+# ── Wishlist tab → guest gate ─────────────────────────────────────────────────
+- tapOn:
+    id: "wishlist-tab"
+- assertVisible: "Wishlist"
+- assertVisible: "Sign in to save items"
+- assertNotVisible: "Add to Cart"

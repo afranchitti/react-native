@@ -1,0 +1,40 @@
+# E2E: Guest user can browse the home screen and product details without signing in
+#
+# Prerequisites: app is running (expo start), MongoDB seeded (npm run seed)
+# Run: maestro test .maestro/browse-without-login.yaml
+
+appId: com.anonymous.my-app
+---
+# ── Launch ──────────────────────────────────────────────────────────────────
+- launchApp:
+    clearState: true
+
+# ── Home screen visible without auth prompt ──────────────────────────────────
+- assertVisible: "TechShop"
+- assertVisible: "Search products…"
+- assertVisible: "Categories"
+
+# ── Tap the Search bar — should open search screen, not sign-in ──────────────
+- tapOn: "Search products…"
+- assertVisible: "Search"
+- pressKey: Back
+
+# ── Tap the Cart tab — should show guest gate, not sign-in redirect ──────────
+- tapOn:
+    id: "cart-tab"
+- assertVisible: "Sign in to view your cart"
+- assertVisible: "Sign In"
+- assertVisible: "Create Account"
+
+# ── Tap the Wishlist tab — should show guest gate ────────────────────────────
+- tapOn:
+    id: "wishlist-tab"
+- assertVisible: "Sign in to save items"
+
+# ── Tap the Profile tab — should show welcome screen with sign-in CTA ────────
+- tapOn:
+    id: "profile-tab"
+- assertVisible: "Welcome to TechShop"
+- assertVisible: "Sign In"
+- assertVisible: "Create Account"
+- assertVisible: "Admin Area"

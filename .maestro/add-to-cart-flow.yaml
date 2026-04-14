@@ -1,0 +1,88 @@
+# E2E: Authenticated user can add a product to cart and proceed to checkout
+#
+# Prerequisites:
+#   - MongoDB seeded (npm run seed)
+#   - A valid test account exists
+# Run: maestro test .maestro/add-to-cart-flow.yaml
+
+appId: com.anonymous.my-app
+env:
+  TEST_EMAIL: test@techshop.dev
+  TEST_PASSWORD: Test1234!
+---
+# ── Launch & sign in ─────────────────────────────────────────────────────────
+- launchApp:
+    clearState: true
+
+- tapOn:
+    id: "profile-tab"
+- tapOn: "Sign In"
+- tapOn:
+    text: "Email"
+- inputText: ${TEST_EMAIL}
+- tapOn:
+    text: "Password"
+- inputText: ${TEST_PASSWORD}
+- tapOn: "Sign In"
+- assertVisible: "TechShop"
+
+# ── Open search and find a product ───────────────────────────────────────────
+- tapOn: "Search products…"
+- inputText: "headphone"
+- assertVisible: "Headphones"
+
+# ── Open the first product result ────────────────────────────────────────────
+- tapOn:
+    index: 0
+    text: "Headphones"
+
+# ── Product detail screen ─────────────────────────────────────────────────────
+- assertVisible: "Add to Cart"
+- tapOn: "Add to Cart"
+
+# ── Cart badge should increment ───────────────────────────────────────────────
+- tapOn:
+    id: "cart-tab"
+- assertVisible: "Cart"
+- assertNotVisible: "Sign in to view your cart"
+- assertVisible: "Checkout"
+
+# ── Proceed to checkout ───────────────────────────────────────────────────────
+- tapOn:
+    text: "Checkout"
+    index: 0
+- assertVisible: "Checkout"
+- assertVisible: "Order Summary"
+- assertVisible: "Shipping Address"
+
+# ── Fill required address fields ──────────────────────────────────────────────
+- tapOn:
+    text: "Full Name *"
+- inputText: "Test User"
+
+- tapOn:
+    text: "Address Line 1 *"
+- inputText: "123 Test Street"
+
+- tapOn:
+    text: "City *"
+- inputText: "San Francisco"
+
+- tapOn:
+    text: "State *"
+- inputText: "CA"
+
+- tapOn:
+    text: "ZIP *"
+- inputText: "94105"
+
+# ── Place order ───────────────────────────────────────────────────────────────
+- tapOn:
+    text: "Place Order"
+    index: 0
+
+# ── Confirmation screen ───────────────────────────────────────────────────────
+- assertVisible: "Order Confirmed!"
+- assertVisible: "Continue Shopping"
+- tapOn: "Continue Shopping"
+- assertVisible: "TechShop"

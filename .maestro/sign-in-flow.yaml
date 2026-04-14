@@ -1,0 +1,47 @@
+# E2E: User can sign in with email and password and land on the home screen
+#
+# Prerequisites:
+#   - A test user must exist in MongoDB. Create one via sign-up first, or
+#     use the seed script if it creates a test user.
+#   - Set TEST_EMAIL / TEST_PASSWORD env vars, or replace the values below.
+# Run: maestro test .maestro/sign-in-flow.yaml
+
+appId: com.anonymous.my-app
+env:
+  TEST_EMAIL: test@techshop.dev
+  TEST_PASSWORD: Test1234!
+---
+# ── Launch fresh ─────────────────────────────────────────────────────────────
+- launchApp:
+    clearState: true
+
+# ── Navigate to sign-in from Profile tab ─────────────────────────────────────
+- tapOn:
+    id: "profile-tab"
+- assertVisible: "Welcome to TechShop"
+- tapOn: "Sign In"
+
+# ── Sign-in screen ────────────────────────────────────────────────────────────
+- assertVisible: "Welcome back"
+- assertVisible: "Sign in to your account"
+
+# ── Fill in credentials ───────────────────────────────────────────────────────
+- tapOn:
+    text: "Email"
+- inputText: ${TEST_EMAIL}
+
+- tapOn:
+    text: "Password"
+- inputText: ${TEST_PASSWORD}
+
+- tapOn: "Sign In"
+
+# ── After sign-in: redirected to Home ────────────────────────────────────────
+- assertVisible: "TechShop"
+- assertVisible: "Featured"
+
+# ── Profile tab now shows user info (not the guest CTA) ──────────────────────
+- tapOn:
+    id: "profile-tab"
+- assertNotVisible: "Welcome to TechShop"
+- assertVisible: "Sign Out"
