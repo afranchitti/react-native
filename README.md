@@ -1,50 +1,80 @@
-# Welcome to your Expo app 👋
+# React Native — Demo
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A full-stack React Native app built with Expo, featuring email/password and Google OAuth authentication backed by MongoDB.
 
-## Get started
+**Stack:** Expo 54 · React Native 0.81 · React 19 · expo-router · Better Auth · MongoDB · NativeWind v4
 
-1. Install dependencies
+---
 
-   ```bash
-   npm install
-   ```
+## Getting started
 
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+### 1. Install dependencies
 
 ```bash
-npm run reset-project
+npm install
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+### 2. Configure environment variables
 
-## Learn more
+```bash
+cp .env.example .env
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+Fill in your values in `.env`:
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+| Variable               | Description                                                        |
+| ---------------------- | ------------------------------------------------------------------ |
+| `DATABASE_URL`         | MongoDB Atlas connection string                                    |
+| `BETTER_AUTH_URL`      | Base URL of the server (default: `http://localhost:8081`)          |
+| `GOOGLE_CLIENT_ID`     | Google OAuth client ID                                             |
+| `GOOGLE_CLIENT_SECRET` | Google OAuth client secret                                         |
+| `EXPO_PUBLIC_API_URL`  | API base URL used by the client (default: `http://localhost:8081`) |
 
-## Join the community
+### 3. Set up Google OAuth
 
-Join our community of developers creating universal apps.
+In [Google Cloud Console](https://console.cloud.google.com/apis/dashboard) → Credentials → OAuth client ID, add the following redirect URI:
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+```
+http://localhost:8081/api/auth/callback/google
+```
+
+### 4. Start the app
+
+```bash
+npm start        # opens platform picker
+npm run ios      # iOS simulator
+npm run android  # Android emulator
+npm run web      # web browser
+```
+
+---
+
+## Project structure
+
+```
+app/
+  _layout.tsx            # root navigator + auth guard
+  index.tsx              # protected home screen
+  (auth)/
+    sign-in.tsx          # email/password + Google sign-in
+    sign-up.tsx          # email/password + Google sign-up
+  api/auth/[...auth]+api.ts  # Better Auth server handler
+lib/
+  auth.ts                # server-only: Better Auth instance (MongoDB)
+  auth.native.ts         # Metro stub — prevents server code entering native bundle
+  auth-client.ts         # client: auth hooks and methods
+```
+
+## Authentication
+
+- **Email/password** sign-up and sign-in
+- **Google OAuth** via browser redirect (handled by the `@better-auth/expo` plugin)
+- Sessions stored encrypted on-device with `expo-secure-store`
+- Auth guard in `app/_layout.tsx` redirects unauthenticated users to sign-in and authenticated users away from auth screens
+
+## Useful commands
+
+```bash
+npm run lint       # ESLint
+npx tsc --noEmit   # type check
+```

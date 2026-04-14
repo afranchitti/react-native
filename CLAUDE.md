@@ -52,8 +52,10 @@ Two modules handle auth — one server-side, one client-side:
 
 **`lib/auth.ts`** (server only — imported exclusively by the API route)
 - `betterAuth` instance backed by MongoDB (`DATABASE_URL` in `.env`) via `better-auth/adapters/mongodb`
+- `baseURL` reads `BETTER_AUTH_URL` (defaults to `http://localhost:8081`) — required for OAuth callback URL construction
 - `expo()` plugin handles Expo-specific trusted-origin logic and deep-link support
 - `trustedOrigins` includes `myapp://` (production) and `exp://` wildcards (dev)
+- Google OAuth configured via `socialProviders.google` using `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`
 
 **`lib/auth-client.ts`** (client — imported by any screen)
 - `createAuthClient` from `better-auth/react`; base URL defaults to `http://localhost:8081`
@@ -66,8 +68,12 @@ Two modules handle auth — one server-side, one client-side:
 - No session + not in `(auth)` group → `router.replace("/(auth)/sign-in")`
 - Session exists + in `(auth)` group → `router.replace("/")`
 
+**Google OAuth redirect URI** (must be registered in Google Cloud Console):
+- Development: `http://localhost:8081/api/auth/callback/google`
+- Production: `https://<your-domain>/api/auth/callback/google`
+
 **Database**
-- MongoDB Atlas cluster; connection string in `DATABASE_URL` env var
+- MongoDB Atlas; connection string in `DATABASE_URL` env var
 - No migration step needed — MongoDB creates collections on first write
 
 ### Metro bundler / server-only modules
@@ -79,3 +85,7 @@ Two modules handle auth — one server-side, one client-side:
 ### Platform-specific files
 
 Use the `.web.ts` / `.ios.ts` / `.android.ts` extension convention for platform overrides. `.native.ts` matches both iOS and Android (see Metro section above for a concrete example).
+
+### Environment variables
+
+Copy `.env.example` to `.env` and fill in real values. The `.env` file is git-ignored. Variables prefixed `EXPO_PUBLIC_` are inlined into the client bundle at build time; all others are server-only and safe for secrets.
