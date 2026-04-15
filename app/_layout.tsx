@@ -1,47 +1,52 @@
-import { Stack, useRouter, useSegments, type Href } from "expo-router";
-import { useEffect } from "react";
-import { ActivityIndicator, View } from "react-native";
-import "../global.css";
 import { authClient } from "@/lib/auth-client";
+import { CartCountProvider } from "@/lib/cart-context";
+import { Stack, router, useSegments } from "expo-router";
+import { useEffect } from "react";
+import { ActivityIndicator, StyleSheet, View } from "react-native";
+import "../global.css";
 
 export default function RootLayout() {
   const { data: session, isPending } = authClient.useSession();
   const segments = useSegments();
-  const router = useRouter();
+  const inAuthGroup = (segments[0] as string) === "(auth)";
 
   useEffect(() => {
-    // Wait until the session check resolves before redirecting.
-    // expoClient loads the cached session from SecureStore synchronously,
-    // so isPending is typically true only for one render on cold start.
     if (isPending) return;
-
-    // Cast needed until expo-router regenerates typed-routes on first `expo start`
-    const inAuthGroup = (segments[0] as string) === "(auth)";
-
-    if (!session && !inAuthGroup) {
-      // No session → send to sign-in
-      router.replace("/(auth)/sign-in" as Href);
-    } else if (session && inAuthGroup) {
-      // Already signed in → leave auth screens
+    if (session && inAuthGroup) {
       router.replace("/");
     }
-  }, [session, isPending, segments]);
+  }, [session?.user?.id, isPending, inAuthGroup]);
 
-  // Show a full-screen spinner while the cached session hydrates.
-  if (isPending) {
-    return (
-      <View className="flex-1 items-center justify-center bg-white dark:bg-zinc-950">
-        <ActivityIndicator size="large" color="#7c3aed" />
-      </View>
-    );
-  }
-
+  // Always render the Stack so the navigator is never unmounted between
+  // session states. The loading overlay sits on top without tearing down
+  // navigation state and causing the remount loop.
   return (
-    <Stack>
-      {/* Auth screens (sign-in, sign-up) — no header chrome */}
-      <Stack.Screen name="(auth)" options={{ headerShown: false }} />
-      {/* Protected home screen */}
-      <Stack.Screen name="index" options={{ headerShown: false }} />
-    </Stack>
+    <CartCountProvider>
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="(auth)" />
+        <Stack.Screen
+          name="product/[id]"
+          options={{ headerShown: true, title: "", headerBackTitle: "Back" }}
+        />
+        <Stack.Screen
+          name="category/[slug]"
+          options={{ headerShown: true, headerBackTitle: "Back" }}
+        />
+        <Stack.Screen name="checkout" />
+        <Stack.Screen
+          name="(admin)"
+          options={{ headerShown: true, title: "Admin" }}
+        />
+      </Stack>
+      {isPending && (
+        <View
+          style={StyleSheet.absoluteFill}
+          className="items-center justify-center bg-white dark:bg-zinc-950"
+        >
+          <ActivityIndicator size="large" color="#7c3aed" />
+        </View>
+      )}
+    </CartCountProvider>
   );
 }
